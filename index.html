@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KIIP Vocabulary Quiz Master</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruuy+Pro:wght@300;400;600;700&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0A0E1A;
+            --card-color: #161B2E;
+            --primary-color: #FFC107;
+            --correct-color: #10B981;
+            --incorrect-color: #EF4444;
+            --text-main: #FFFFFF;
+            --text-sub: #94A3B8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', 'Kantumruuy Pro', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 650px;
+            background-color: var(--card-color);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-sub);
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        /* Screens */
+        .screen { display: none; }
+        .active { display: block; }
+
+        /* Start Screen */
+        .start-screen {
+            text-align: center;
+            padding: 20px 0;
+        }
+        
+        .stats-info {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            color: var(--text-sub);
+        }
+
+        /* Quiz Header */
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background-color: var(--primary-color);
+            transition: width 0.3s ease;
+        }
+
+        /* Question Area */
+        .question-box {
+            text-align: center;
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .word-kr {
+            font-size: 38px;
+            font-weight: 700;
+            color: #white;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+
+        .word-hint {
+            font-size: 16px;
+            color: var(--text-sub);
+            min-height: 24px;
+            margin-top: 5px;
+        }
+
+        .audio-btn {
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            font-size: 24px;
+            cursor: pointer;
+            margin-left: 10px;
+            vertical-align: middle;
+            transition: transform 0.1s;
+        }
+        .audio-btn:active { transform: scale(0.9); }
+
+        /* Power-ups */
+        .powerups-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .powerup-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+            padding: 10px 5px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s;
+        }
+
+        .powerup-btn:hover:not(:disabled) {
+            background: rgba(255, 193, 7, 0.1);
+            border-color: var(--primary-color);
+        }
+
+        .powerup-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .powerup-icon {
+            font-size: 16px;
+        }
+
+        /* Options */
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1.5px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 16px 20px;
+            text-align: left;
+            color: var(--text-main);
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .option-btn.correct {
+            background-color: rgba(16, 185, 129, 0.15) !important;
+            border-color: var(--correct-color) !important;
+            color: var(--correct-color);
+            font-weight: 600;
+        }
+
+        .option-btn.incorrect {
+            background-color: rgba(239, 68, 68, 0.15) !important;
+            border-color: var(--incorrect-color) !important;
+            color: var(--incorrect-color);
+        }
+        
+        .option-btn .km-text {
+            display: block;
+        }
+        .option-btn .km-text.blur {
+            filter: blur(4px);
+            user-select: none;
+        }
+
+        /* Main Buttons */
+        .btn {
+            background-color: var(--primary-color);
+            color: #000000;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        /* Result Screen */
+        .result-screen { text-align: center; }
+        .score-display {
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin: 20px 0;
+        }
+
+        /* Review Mode */
+        .review-container {
+            margin-top: 30px;
+            text-align: left;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .review-item {
+            background: rgba(255, 255, 255, 0.02);
+            border-left: 4px solid var(--text-sub);
+            padding: 12px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .review-item.correct-item { border-left-color: var(--correct-color); }
+        .review-item.incorrect-item { border-left-color: var(--incorrect-color); }
+
+        .review-kr { font-weight: 600; font-size: 16px; color: #fff; }
+        .review-km { color: var(--text-sub); margin-top: 4px; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(255,255,255,0.01); }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>KIIP Quiz Master</h1>
+    <div class="subtitle">កម្មវិធីរំលឹកពាក្យវាក្យសព្ទស្វ័យប្រវត្ត</div>
+
+    <div id="startScreen" class="screen active start-screen">
+        <div class="stats-info">
+            <p>មេរៀនរួមបញ្ចូល៖ វាក្យសព្ទគ្រួសារ បច្ចេកវិទ្យា និងការផ្លាស់ប្តូរសង្គម</p>
+            <p style="margin-top: 5px; font-size: 13px;">ចំនួនពាក្យសរុបក្នុងប្រព័ន្ធ: <span id="totalWordsCount" style="color: #fff; font-weight: bold;">0</span> ពាក្យ</p>
+        </div>
+        <button class="btn" onclick="startQuiz()">ចាប់ផ្តើមធ្វើ Quiz (២០ ពាក្យ)</button>
+    </div>
+
+    <div id="quizScreen" class="screen">
+        <div class="quiz-header">
+            <div>សំណួរ: <span id="currentQuestionNum" style="color: var(--primary-color); font-weight: bold;">1</span>/20</div>
+            <div>ពិន្ទុ: <span id="currentScore" style="color: var(--correct-color); font-weight: bold;">0</span></div>
+        </div>
+        
+        <div class="progress-bar-container">
+            <div id="progressBar" class="progress-bar"></div>
+        </div>
+
+        <div class="powerups-container">
+            <button id="powerupHint" class="powerup-btn" onclick="usePowerup('hint')">
+                <span class="powerup-icon">💡</span>
+                <span>បកប្រែសំណួរ</span>
+            </button>
+            <button id="powerup5050" class="powerup-btn" onclick="usePowerup('5050')">
+                <span class="powerup-icon">✂️</span>
+                <span>កាត់ ៥០/៥០</span>
+            </button>
+            <button id="powerupReveal" class="powerup-btn" onclick="usePowerup('reveal')">
+                <span class="powerup-icon">👁️‍🗨️</span>
+                <span>បង្ហាញន័យខ្មែរ</span>
+            </button>
+        </div>
+
+        <div class="question-box">
+            <span id="questionWord" class="word-kr">--</span>
+            <button class="audio-btn" onclick="speakWord()">🔊</button>
+            <div id="questionHint" class="word-hint"></div>
+        </div>
+
+        <div id="optionsContainer" class="options-list">
+            </div>
+
+        <button id="nextBtn" class="btn" style="display: none;" onclick="nextQuestion()">សំណួរបន្ទាប់ ➔</button>
+    </div>
+
+    <div id="resultScreen" class="screen result-screen">
+        <h2>ការធ្វើតេស្តបានបញ្ចប់!</h2>
+        <div class="score-display"><span id="finalScore">0</span> / 20</div>
+        <p id="resultFeedback" style="color: var(--text-sub); margin-bottom: 25px;"></p>
+        
+        <button class="btn" onclick="restartQuiz()">ព្យាយាមឡើងវិញ ↻</button>
+
+        <h3 style="text-align: left; margin-top: 30px; color: var(--primary-color);">📊 របៀបរំលឹកចម្លើយឡើងវិញ (Review Mode)</h3>
+        <div id="reviewContainer" class="review-container">
+            </div>
+    </div>
+</div>
+
+<script>
+    // បញ្ជីពាក្យទាំង ៧១ ស្រង់ចេញពីមេរៀន (Database)
+    const wordDatabase = [
+        { kr: "대가족", km: "គ្រួសារធំ (មានច្រើនជំនាន់រស់នៅជុំគ្នា)" },
+        { kr: "전망", km: "ទស្សនវិស័យ, ការមើលឃើញទៅអនាគត" },
+        { kr: "쑥쑥", km: "យ៉ាងលឿន, គំហុក (ការលូតលាស់)" },
+        { kr: "핵가족", km: "គ្រួសារតូច (មានតែឪពុកម្តាយ និងកូន)" },
+        { kr: "빠지다", km: "អវត្តមាន, មិនបានចូលរួម (ថ្នាក់រៀន/ការងារ)" },
+        { kr: "시행하다", km: "អនុវត្ត, ដាក់អោយដំណើរការ (ច្បាប់/គោលនយោបាយ)" },
+        { kr: "부모님을 모시다", km: "មើលថែទាំ ឬរស់នៅបម្រើឪពុកម្តាយ" },
+        { kr: "복지", km: "សុខុមាលភាព, សេវាសុខុមាលភាពសង្គម" },
+        { kr: "세대", km: "ជំនាន់ (មនុស្ស), សហគមន៍ផ្ទះសំបែង" },
+        { kr: "지방", km: "តំបន់ជនបទ, ខេត្ត" },
+        { kr: "동행", km: "ការធ្វើដំណើររួមគ្នា, ទៅជាមួយគ្នា" },
+        { kr: "쌍", km: "គូ (ឧទាហរណ៍៖ ប្តីប្រពន្ធមួយគូ)" },
+        { kr: "유대가 깊다", km: "មានទំនាក់ទំនងស្អិតរមួត/ជ្រាលជ្រៅ" },
+        { kr: "식구", km: "សមាជិកគ្រួសារ (អ្នករួមអាហារជាមួយគ្នា)" },
+        { kr: "사물 인터넷(IoT)", km: "អ៊ីនធឺណិតនៃវត្ថុ (Internet of Things)" },
+        { kr: "분가하다", km: "បែកផ្ទះ, រំលែកចេញទៅរស់នៅដាច់ដោយឡែក" },
+        { kr: "육아 휴직을 내다", km: "ច្បាប់ឈប់សម្រាកមើលថែកូនតូច" },
+        { kr: "감지되다", km: "ត្រូវបានរកឃើញ, ម៉ាស៊ីនចាប់សញ្ញាដឹង" },
+        { kr: "가사를 분담하다", km: "បែងចែកការងារផ្ទះគ្នាធ្វើ" },
+        { kr: "평등하다", km: "មានសមភាព, ស្មើភាពគ្នា" },
+        { kr: "싱글족", km: "ក្រុមមនុស្សរស់នៅលីវ (ចូលចិត្តនៅម្នាក់ឯង)" },
+        { kr: "존중", km: "ការគោរព, ការអោយតម្លៃ" },
+        { kr: "경제적인 부담", km: "បន្ទុកផ្នែកសេដ្ឋកិច្ច/ហិរញ្ញវត្ថុ" },
+        { kr: "불가피", km: "ដែលមិនអាចជៀសវាងបាន" },
+        { kr: "다문화 가족", km: "គ្រួសារពហុវប្បធម៌ (ប្តីប្រពន្ធខុសសញ្ជាតិ)" },
+        { kr: "자체", km: "ដោយខ្លួនឯង, ផ្ទាល់ខ្លួន" },
+        { kr: "목숨을 구하다", km: "ជួយសង្គ្រោះជីវិត" },
+        { kr: "맞벌이 부부", km: "ប្តីប្រពន្ធដែលធ្វើការរកលុយទាំងពីរនាក់" },
+        { kr: "맏사위", km: "កូនប្រសារប្រុសច្បង" },
+        { kr: "외벌이", km: "ការរកចំណូលតែម្នាក់ឯងក្នុងគ្រួសារ" },
+        { kr: "1인 가구", km: "គ្រួសារដែលមានសមាជិកតែម្នាក់ (រស់នៅម្នាក់ឯង)" },
+        { kr: "혼인율", km: "អត្រាអាពាហ៍ពិពាហ៍" },
+        { kr: "차지하다", km: "កាន់កាប់, 占 (យកចំណែកភាគរយ)" },
+        { kr: "고령화", km: "ការឡើងវ័យចាស់នៃចំនួនប្រជាជន (សង្គមមនុស្សចាស់)" },
+        { kr: "한 부모 가족", km: "គ្រួសារដែលមានអាណាព្យាបាលតែម្នាក់ (ម៉ែ ឬឪ)" },
+        { kr: "역대", km: "ក្នុងប្រវត្តិសាស្ត្រ, កន្លងមក" },
+        { kr: "주말부부", km: "ប្តីប្រពន្ធរស់នៅបែកគ្នានិងជួបគ្នាតែថ្ងៃចុងសប្តាហ៍" },
+        { kr: "최저", km: "ទាបបំផុត" },
+        { kr: "꼽다", km: "ជ្រើសរើសយក, ចង្អុលបង្ហាញថាជា" },
+        { kr: "독거노인", km: "ចាស់ជរារស់នៅម្នាក់ឯងគ្មានទីពឹង" },
+        { kr: "감소하다", km: "ថយចុះ" },
+        { kr: "등장하다", km: "លេចឡើង, បង្ហាញខ្លួន" },
+        { kr: "생필품", km: "ទំនិញប្រើប្រាស់ចាំបាច់ប្រចាំថ្ងៃ" },
+        { kr: "국제결혼", km: "អាពាហ៍ពិពាហ៍អន្តរជាតិ" },
+        { kr: "연령", km: "អាយុ, វ័យ" },
+        { kr: "아이를 낳다", km: "បង្កើតកូន, សម្រាលកូន" },
+        { kr: "이혼율", km: "អត្រាលែងលះ" },
+        { kr: "규모", km: "ទំហំ, ខ្នាត" },
+        { kr: "입양하다", km: "យកកូនមកចិញ្ចឹម (កូនធម៌ច្បាប់)" },
+        { kr: "가치관", km: "ប្រព័ន្ធតម្លៃពិត, ផ្នត់គំនិតមើលតម្លៃសង្គម" },
+        { kr: "전통적", km: "បែបប្រពៃណី" },
+        { kr: "독립하다", km: "ឯករាជ្យ, រស់នៅពឹងផ្អែកលើខ្លួនឯង" },
+        { kr: "변화하다", km: "ផ្លាស់ប្តូរ" },
+        { kr: "정책", km: "គោលនយោបាយ" },
+        { kr: "혼자 살다", km: "រស់នៅម្នាក់ឯង" },
+        { kr: "경제 활동", km: "សកម្មភាពសេដ្ឋកិច្ច" },
+        { kr: "개선하다", km: "កែលម្អអោយប្រសើរឡើង" },
+        { kr: "재혼하다", km: "រៀបការម្តងទៀត (អាពាហ៍ពិពាហ៍ទីពីរ)" },
+        { kr: "연속", km: "បន្តបន្ទាប់គ្នា, ជាប់ៗគ្នា" },
+        { kr: "주거", km: "ការរស់នៅ, លំនៅឋាន" },
+        { kr: "중시하다", km: "ផ្តល់តម្លៃខ្លាំង, ទុកជាសំខាន់" },
+        { kr: "노후", km: "ជីវិតពេលចាស់ជរា" },
+        { kr: "지원", km: "ការគាំទ្រ, ជំនួយ" },
+        { kr: "증가하다", km: "កើនឡើង" },
+        { kr: "평균 수명", km: "អាយុកាលជាមធ្យមនៃជីវិត" },
+        { kr: "세심하다", km: "ហ្មត់ចត់, យកចិត្តទុកដាក់លម្អិត" },
+        { kr: "전업", km: "ការងារពេញម៉ោង (ឧ៖ 전업주ប្តី/ប្រពន្ធមេផ្ទះពេញម៉ោង)" },
+        { kr: "매출", km: "ការលក់, ប្រាក់ចំណូលពីការលក់" },
+        { kr: "시급하다", km: "បន្ទាន់, ទាមទារការដោះស្រាយភ្លាមៗ" }
+    ];
+
+    let quizWords = [];
+    let currentIdx = 0;
+    let score = 0;
+    let reviewData = [];
+    
+    // បង្ហាញស្ថានភាព Power-ups
+    let powerups = { hint: true, '5050': true, reveal: true };
+    let isRevealActive = false;
+
+    // ចាប់ផ្តើមដំបូង៖ បង្ហាញចំនួនពាក្យសរុប
+    document.getElementById('totalWordsCount').innerText = wordDatabase.length;
+
+    // ១. ប្រព័ន្ធជ្រើសរើសសំណួរចៃដន្យ (Random Engine ២០ ពាក្យ)
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function startQuiz() {
+        // ចាប់យក ២០ ពាក្យដោយចៃដន្យពី Database
+        const shuffled = shuffleArray([...wordDatabase]);
+        quizWords = shuffled.slice(0, 20);
+        
+        currentIdx = 0;
+        score = 0;
+        reviewData = [];
+        powerups = { hint: true, '5050': true, reveal: true };
+        
+        resetPowerupButtons();
+        
+        document.getElementById('startScreen').classList.remove('active');
+        document.getElementById('resultScreen').classList.remove('active');
+        document.getElementById('quizScreen').classList.add('active');
+        
+        showQuestion();
+    }
+
+    // ២. បង្ហាញសំណួរ
+    function showQuestion() {
+        isRevealActive = false;
+        document.getElementById('nextBtn').style.display = 'none';
+        document.getElementById('questionHint').innerText = '';
+        
+        // ធ្វើអោយប៊ូតុងជំនួយដំណើរការវិញបើមិនទាន់ប្រើ
+        document.getElementById('powerupHint').disabled = !powerups.hint;
+        document.getElementById('powerup5050').disabled = !powerups['5050'];
+        document.getElementById('powerupReveal').disabled = !powerups.reveal;
+
+        const currentWord = quizWords[currentIdx];
+        document.getElementById('questionWord').innerText = currentWord.kr;
+        
+        // អាប់ដេត Header & Progress Bar
+        document.getElementById('currentQuestionNum').innerText = currentIdx + 1;
+        document.getElementById('currentScore').innerText = score;
+        const progressPercent = ((currentIdx) / 20) * 100;
+        document.getElementById('progressBar').style.width = `${progressPercent}%`;
+
+        // បង្កើតជម្រើសរើស ៤ (Multiple Choices)
+        // ចាប់យកចម្លើយខុស ៣ ចេញពី Database ដោយចៃដន្យ
+        let wrongOptions = wordDatabase.filter(w => w.kr !== currentWord.kr);
+        wrongOptions = shuffleArray(wrongOptions).slice(0, 3);
+        
+        let allOptions = [currentWord, ...wrongOptions];
+        allOptions = shuffleArray(allOptions);
+
+        const optionsContainer = document.getElementById('optionsContainer');
+        optionsContainer.innerHTML = '';
+
+        allOptions.forEach((option, index) => {
+            const button = document.createElement('button');
+            button.className = 'option-btn';
+            button.dataset.kr = option.kr;
+            
+            // ដាក់លិបិក្រម ក, ខ, គ, ឃ
+            const prefix = ['ក', 'ខ', 'គ', 'ឃ'][index];
+            button.innerHTML = `<span><strong>${prefix}.</strong> <span class="km-text">${option.km}</span></span>`;
+            
+            button.onclick = () => checkAnswer(button, option.kr, currentWord.kr);
+            optionsContainer.appendChild(button);
+        });
+
+        // លេងសំឡេងដោយស្វ័យប្រវត្តនៅពេលសំណួរបង្ហាញឡើង
+        setTimeout(() => { speakWord(); }, 300);
+    }
+
+    // ៣. ប្រព័ន្ធពិនិត្យចម្លើយ
+    function checkAnswer(selectedBtn, selectedKr, correctKr) {
+        // បិទមិនអោយចុចជម្រើសផ្សេងទៀតបាន
+        const allButtons = document.querySelectorAll('.option-btn');
+        allButtons.forEach(btn => btn.disabled = true);
+        
+        // បិទការប្រើប្រាស់ជំនួយពេលឆ្លើយរួច
+        document.getElementById('powerupHint').disabled = true;
+        document.getElementById('powerup5050').disabled = true;
+        document.getElementById('powerupReveal').disabled = true;
+
+        const currentWord = quizWords[currentIdx];
+        let isCorrect = (selectedKr === correctKr);
+
+        if (isCorrect) {
+            selectedBtn.classList.add('correct');
+            score++;
+            document.getElementById('currentScore').innerText = score;
+        } else {
+            selectedBtn.classList.add('incorrect');
+            // បង្ហាញចម្លើយដែលត្រូវ
+            allButtons.forEach(btn => {
+                if (btn.dataset.kr === correctKr) {
+                    btn.classList.add('correct');
+                }
+            });
+        }
+
+        // រក្សាទុកទិន្នន័យសម្រាប់ Review Mode
+        reviewData.push({
+            kr: currentWord.kr,
+            km: currentWord.km,
+            isCorrect: isCorrect,
+            userChoice: currentWord.km
+        });
+
+        document.getElementById('nextBtn').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentIdx++;
+        if (currentIdx < 20) {
+            showQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    // ៤. ជំនួយការពិសេស (Game Power-ups)
+    function usePowerup(type) {
+        const currentWord = quizWords[currentIdx];
+        
+        if (type === 'hint' && powerups.hint) {
+            powerups.hint = false;
+            document.getElementById('powerupHint').disabled = true;
+            // បង្ហាញតម្រុយអក្សរដំបូងនៃន័យខ្មែរ
+            document.getElementById('questionHint').innerText = `💡 ន័យខ្មែរផ្តើមដោយ: "${currentWord.km.substring(0, 10)}..."`;
+        } 
+        else if (type === '5050' && powerups['5050']) {
+            powerups['5050'] = false;
+            document.getElementById('powerup5050').disabled = true;
+            
+            const allButtons = document.querySelectorAll('.option-btn');
+            let eliminatedCount = 0;
+            
+            // លុបចម្លើយខុសចេញ ២ ជម្រើស
+            allButtons.forEach(btn => {
+                if (btn.dataset.kr !== currentWord.kr && eliminatedCount < 2) {
+                    btn.style.opacity = "0.2";
+                    btn.disabled = true;
+                    eliminatedCount++;
+                }
+            });
+        } 
+        else if (type === 'reveal' && powerups.reveal) {
+            powerups.reveal = false;
+            document.getElementById('powerupReveal').disabled = true;
+            isRevealActive = true;
+            
+            // បង្ហាញពាក្យបកប្រែខ្មែរនៅលើសំណួរផ្ទាល់
+            document.getElementById('questionHint').innerText = `👁️‍🗨️ ន័យចំ: ${currentWord.km}`;
+        }
+    }
+
+    function resetPowerupButtons() {
+        document.getElementById('powerupHint').style.opacity = "1";
+        document.getElementById('powerup5050').style.opacity = "1";
+        document.getElementById('powerupReveal').style.opacity = "1";
+    }
+
+    // ៥. ប្រព័ន្ធសំឡេងឆ្លាតវៃ (Dual-Layer TTS Fallback)
+    function speakWord() {
+        const word = quizWords[currentIdx].kr;
+        
+        // Layer 1: ប្រើប្រាស់ Google Translate API (សំឡេងស្តង់ដារខ្ពស់)
+        const googleAudioUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=ko&client=tw-ob&q=${encodeURIComponent(word)}`;
+        const audio = new Audio(googleAudioUrl);
+        
+        audio.play().catch(error => {
+            console.log("Google TTS ត្រូវបានរារាំង ឬគ្មានអ៊ីនធឺណិត, ប្តូរទៅប្រើ Web Speech API...");
+            
+            // Layer 2: Fallback ទៅ Web Speech API (ដំណើរការទោះបីជាបើកឯកសារ Local គ្មាន Net)
+            if ('speechSynthesis' in window) {
+                // បិទសំឡេងចាស់ដែលកំពុងនិយាយ (បើមាន)
+                window.speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(word);
+                utterance.lang = 'ko-KR'; // កំណត់ភាសាកូរ៉េ
+                utterance.rate = 0.85;    // បន្ថយល្បឿនបន្តិចអោយងាយស្តាប់
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert("កម្មវិធីរុករក (Browser) របស់អ្នកមិនគាំទ្រប្រព័ន្ធបន្លឺសំឡេងឡើយ។");
+            }
+        });
+    }
+
+    // ៦. បង្ហាញលទ្ធផល និងរបៀបរំលឹកចម្លើយ (Review Mode)
+    function showResult() {
+        document.getElementById('quizScreen').classList.remove('active');
+        document.getElementById('resultScreen').classList.add('active');
+        
+        document.getElementById('finalScore').innerText = score;
+        
+        // ផ្តល់ការវាយតម្លៃលើពិន្ទុ
+        let feedback = "";
+        if(score === 20) feedback = "🎉 ល្អឥតខ្ចោះ! អ្នកចាំពាក្យបានទាំងអស់ក្នុងមេរៀននេះ!";
+        else if(score >= 15) feedback = "👍 ធ្វើបានល្អណាស់! ចំណេះដឹងវាក្យសព្ទរបស់អ្នករឹងមាំខ្លាំងណាស់។";
+        else if(score >= 10) feedback = "👌 មិនអាក្រក់ទេ! ព្យាយាមរំលឹកពាក្យបន្ថែមទៀតដើម្បីទទួលបានពិន្ទុខ្ពស់។";
+        else feedback = "📚 គួរតែមើលពាក្យឡើងវិញ និងព្យាយាមម្តងទៀតដើម្បីពង្រឹងសមត្ថភាព!";
+        
+        document.getElementById('resultFeedback').innerText = feedback;
+
+        // បង្កើតបញ្ជី Review ពាក្យនីមួយៗលម្អិត
+        const reviewContainer = document.getElementById('reviewContainer');
+        reviewContainer.innerHTML = '';
+
+        reviewData.forEach((item, idx) => {
+            const div = document.createElement('div');
+            div.className = `review-item ${item.isCorrect ? 'correct-item' : 'incorrect-item'}`;
+            
+            div.innerHTML = `
+                <div><strong>សំណួរទី ${idx + 1}:</strong> <span class="review-kr">${item.kr}</span> 
+                <span style="float:right; color:${item.isCorrect ? 'var(--correct-color)' : 'var(--incorrect-color)'}">
+                    ${item.isCorrect ? '✓ ត្រូវ' : '✗ ខុស'}
+                </span></div>
+                <div class="review-km">ន័យខ្មែរ៖ ${item.km}</div>
+            `;
+            reviewContainer.appendChild(div);
+        });
+    }
+
+    function restartQuiz() {
+        startQuiz();
+    }
+</script>
+
+</body>
+</html>
